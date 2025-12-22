@@ -1,0 +1,17 @@
+name: hello-world
+
+image:
+  repository: busybox
+  tag: latest
+  pullPolicy: IfNotPresent
+
+replicas: 1
+
+resources:
+  requests:
+    memory: "10Mi"
+    cpu: "10m"
+  limits:
+    memory: "50Mi"
+    cpu: "50m"
+

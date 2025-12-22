@@ -1,0 +1,112 @@
+# Vector Helm chart values
+# Using official Vector chart from https://helm.vector.dev
+
+# Use Agent role (DaemonSet) instead of Aggregator (StatefulSet)
+role: Agent
+
+# Use Alpine image instead of distroless
+image:
+  repository: timberio/vector
+  tag: 0.34.0-alpine
+  pullPolicy: IfNotPresent
+
+# Agent configuration
+agent:
+  daemonset:
+    enabled: true
+  
+  # Resources
+  resources:
+    requests:
+      memory: "100Mi"
+      cpu: "100m"
+    limits:
+      memory: "200Mi"
+      cpu: "200m"
+
+# Disable service - not needed
+service:
+  enabled: false
+
+# Vector configuration
+customConfig:
+  data_dir: /var/data/vector
+  
+  # Enable API and Playground
+  api:
+    enabled: true
+    address: 0.0.0.0:8686
+    playground: true
+  
+  sources:
+    application_logs:
+      type: kubernetes_logs
+      max_line_bytes: 1000000
+      max_read_bytes: 20000000
+      glob_minimum_cooldown_ms: 200
+      delay_deletion_ms: 3600000
+      exclude_paths_glob_patterns: [ "**/*.tmp","**/*.gz" ]
+      pod_annotation_fields:
+        container_name: "component_name"
+        pod_namespace: "component_namespace"
+        container_id: ""
+        container_image: ""
+        container_image_id: ""
+        pod_annotations: ""
+        pod_ips: ""
+        pod_labels: ""
+        pod_owner: ""
+        pod_uid: ""
+      namespace_annotation_fields: 
+        namespace_labels: ""
+      node_annotation_fields:
+        node_labels: ""
+  
+  transforms:
+    add_metadata:
+      type: remap
+      inputs:
+        - application_logs
+      source: |-
+        structured,err = parse_json(.message)
+        if err == null {
+          .,err = merge(., structured)
+          if err == null{
+            del(.message)
+          }
+        }
+  
+  sinks:
+    file_sink:
+      type: file
+      inputs:
+        - add_metadata
+      path: "/var/data/vector/logs/{{`{{component_namespace}}`}}/year=%Y/month=%m/day=%d/hour=%H/{{`{{component_name}}`}}/%M-%3f-%9f.gz"
+      compression: gzip
+      framing:
+        method: "newline_delimited"
+      encoding:
+        codec: json
+      buffer:
+        type: disk
+        max_size: 268435488
+
+# Volume configuration for log storage - using hostPath mount from local directory
+extraVolumes:
+  - name: logs
+    hostPath:
+      path: /var/data/vector/logs
+      type: DirectoryOrCreate
+
+extraVolumeMounts:
+  - name: logs
+    mountPath: /var/data/vector/logs
+
+# Log level
+logLevel: info
+
+
+# RBAC configuration - Vector chart handles this automatically
+rbac:
+  create: true
+

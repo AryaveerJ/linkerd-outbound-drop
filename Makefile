@@ -52,14 +52,14 @@ build: ## Build Docker image(s) (optionally: component=<name>)
 	@if [ -z "$(component)" ]; then \
 		echo "$(YELLOW)Building all services...$(NC)"; \
 		for svc in $(SERVICES); do \
-			version=$$(grep -A 1 "$$svc:" version.yaml | tail -1 | sed 's/.*"\(.*\)".*/\1/'); \
+			version=$$(grep "$$svc:" version.yaml | sed 's/.*"\(.*\)".*/\1/'); \
 			echo "$(YELLOW)Building $$svc:$$version...$(NC)"; \
 			docker build -t $$svc:$$version -f internal/$$svc/Dockerfile internal/$$svc/ || exit 1; \
 		done; \
 		echo "$(GREEN)All services built successfully$(NC)"; \
 	else \
 		if echo "$(SERVICES)" | grep -q "$$(component)"; then \
-			version=$$(grep -A 1 "$(component):" version.yaml | tail -1 | sed 's/.*"\(.*\)".*/\1/'); \
+			version=$$(grep "$(component):" version.yaml | sed 's/.*"\(.*\)".*/\1/'); \
 			echo "$(YELLOW)Building $(component):$$version...$(NC)"; \
 			docker build -t $(component):$$version -f internal/$(component)/Dockerfile internal/$(component)/ || exit 1; \
 			echo "$(GREEN)$(component) built successfully$(NC)"; \
@@ -74,7 +74,7 @@ push: ## Push Docker image(s) (optionally: component=<name> IMAGE_REGISTRY=<regi
 	@if [ -z "$(component)" ]; then \
 		echo "$(YELLOW)Processing all services...$(NC)"; \
 		for svc in $(SERVICES); do \
-			version=$$(grep -A 1 "$$svc:" version.yaml | tail -1 | sed 's/.*"\(.*\)".*/\1/'); \
+			version=$$(grep "$$svc:" version.yaml | sed 's/.*"\(.*\)".*/\1/'); \
 			if [ "$(LOAD_MINIKUBE)" = "true" ]; then \
 				echo "$(YELLOW)Loading $$svc:$$version into Minikube...$(NC)"; \
 				minikube image load $$svc:$$version || exit 1; \
@@ -91,7 +91,7 @@ push: ## Push Docker image(s) (optionally: component=<name> IMAGE_REGISTRY=<regi
 		echo "$(GREEN)All services processed successfully$(NC)"; \
 	else \
 		if echo "$(SERVICES)" | grep -q "$$(component)"; then \
-			version=$$(grep -A 1 "$(component):" version.yaml | tail -1 | sed 's/.*"\(.*\)".*/\1/'); \
+			version=$$(grep "$(component):" version.yaml | sed 's/.*"\(.*\)".*/\1/'); \
 			if [ "$(LOAD_MINIKUBE)" = "true" ]; then \
 				echo "$(YELLOW)Loading $(component):$$version into Minikube...$(NC)"; \
 				minikube image load $(component):$$version || exit 1; \

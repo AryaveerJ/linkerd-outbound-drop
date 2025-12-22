@@ -1,0 +1,12 @@
+go 1.24.0
+
+use (
+	./internal/client
+	./internal/grpc-server-p5-skip-port
+	./internal/grpc-server-p6-proxy-port
+	./internal/http-server-p1-skip-port
+	./internal/http-server-p2-proxy-port
+	./internal/https-server-p3-skip-port
+	./internal/https-server-p4-proxy-port
+	./internal/server
+)

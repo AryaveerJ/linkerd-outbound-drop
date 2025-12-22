@@ -1,0 +1,24 @@
+syntax = "proto3";
+
+package grpcserver;
+
+option go_package = "./generated";
+
+service GrpcService {
+  rpc ProcessRequest(Request) returns (Response);
+}
+
+message Request {
+  string trace_id = 1;
+  string message = 2;
+}
+
+message Response {
+  string service = 1;
+  string trace_id = 2;
+  string timestamp = 3;
+  string message = 4;
+  string port = 5;
+  string proxy_status = 6;
+}
+

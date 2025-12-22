@@ -10,7 +10,7 @@ replicas: 1
 service:
   port: 8080
 
-serverServiceUrl: "http://server:9090"
+serverServiceUrl: "server:9090"
 
 resources:
   requests:

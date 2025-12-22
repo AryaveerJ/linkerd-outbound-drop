@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.name }}
+  labels:
+    app: {{ .Values.name }}
+spec:
+  replicas: {{ .Values.replicas }}
+  selector:
+    matchLabels:
+      app: {{ .Values.name }}
+  template:
+    metadata:
+      labels:
+        app: {{ .Values.name }}
+      annotations:
+        linkerd.io/inject: enabled
+    spec:
+      containers:
+      - name: {{ .Values.name }}
+        image: {{ .Values.image.repository }}:{{ .Values.image.tag }}
+        imagePullPolicy: {{ .Values.image.pullPolicy }}
+        ports:
+        - containerPort: {{ .Values.service.port }}
+          name: grpc
+        env:
+        - name: PORT
+          value: "{{ .Values.service.port }}"
+        - name: HTTP_SERVER_P1_URL
+          value: "{{ .Values.httpServerP1Url }}"
+        - name: HTTP_SERVER_P2_URL
+          value: "{{ .Values.httpServerP2Url }}"
+        - name: HTTPS_SERVER_P3_URL
+          value: "{{ .Values.httpsServerP3Url }}"
+        - name: HTTPS_SERVER_P4_URL
+          value: "{{ .Values.httpsServerP4Url }}"
+        - name: GRPC_SERVER_P5_URL
+          value: "{{ .Values.grpcServerP5Url }}"
+        - name: GRPC_SERVER_P6_URL
+          value: "{{ .Values.grpcServerP6Url }}"
+        resources:
+          requests:
+            memory: {{ .Values.resources.requests.memory }}
+            cpu: {{ .Values.resources.requests.cpu }}
+          limits:
+            memory: {{ .Values.resources.limits.memory }}
+            cpu: {{ .Values.resources.limits.cpu }}
+        livenessProbe:
+          exec:
+            command: ["/bin/sh", "-c", "grpc_health_probe -addr=:{{ .Values.service.port }}"]
+          initialDelaySeconds: 10
+          periodSeconds: 10
+        readinessProbe:
+          exec:
+            command: ["/bin/sh", "-c", "grpc_health_probe -addr=:{{ .Values.service.port }}"]
+          initialDelaySeconds: 5
+          periodSeconds: 5
+

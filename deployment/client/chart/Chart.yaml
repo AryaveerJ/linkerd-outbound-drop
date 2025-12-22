@@ -1,0 +1,7 @@
+apiVersion: v2
+name: client
+description: Client service - HTTP server that receives trigger requests and calls Server service
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+

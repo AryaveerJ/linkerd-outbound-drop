@@ -1,0 +1,13 @@
+# Service version definitions
+# Used by Makefile for building and pushing Docker images
+
+versions:
+  client: "0.1.0"
+  server: "0.1.0"
+  http-server-p1-skip-port: "0.1.0"
+  http-server-p2-proxy-port: "0.1.0"
+  https-server-p3-skip-port: "0.1.0"
+  https-server-p4-proxy-port: "0.1.0"
+  grpc-server-p5-skip-port: "0.1.0"
+  grpc-server-p6-proxy-port: "0.1.0"
+

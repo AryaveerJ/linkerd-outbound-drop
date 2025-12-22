@@ -1,0 +1,7 @@
+apiVersion: v2
+name: grpc-server-p5-skip-port
+description: gRPC server with Linkerd proxy skipped for outbound port
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+

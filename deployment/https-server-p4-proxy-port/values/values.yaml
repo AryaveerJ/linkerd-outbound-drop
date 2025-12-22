@@ -1,0 +1,20 @@
+name: https-server-p4-proxy-port
+
+image:
+  repository: https-server-p4-proxy-port
+  tag: "0.1.0"
+  pullPolicy: IfNotPresent
+
+replicas: 1
+
+service:
+  port: 8444
+
+resources:
+  requests:
+    memory: "50Mi"
+    cpu: "50m"
+  limits:
+    memory: "50Mi"
+    cpu: "50m"
+

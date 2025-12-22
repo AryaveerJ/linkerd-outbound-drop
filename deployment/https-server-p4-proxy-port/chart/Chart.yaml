@@ -1,0 +1,7 @@
+apiVersion: v2
+name: https-server-p4-proxy-port
+description: HTTPS server with Linkerd proxy enabled for outbound port
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+

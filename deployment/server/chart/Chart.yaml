@@ -1,0 +1,7 @@
+apiVersion: v2
+name: server
+description: Server service - gRPC server that receives requests and calls downstream services
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+

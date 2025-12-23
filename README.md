@@ -205,12 +205,158 @@ All services are configured with minimal resources to enable cost-effective test
 
 ## Prerequisites
 
-- Minikube installed and running
+- Minikube installed
 - kubectl configured to connect to Minikube
 - Docker installed and configured
 - Helm 3.x installed
 - Linkerd CLI installed
 - Vector CLI (optional, for local testing)
+
+## Complete Deployment Guide
+
+This section provides a step-by-step guide to start Minikube, deploy all services, and trigger traffic generation.
+
+### Step 1: Start Minikube
+
+Start Minikube with the required mount configuration:
+
+```bash
+minikube start --mount --mount-string="$HOME/tools/local/minikube/data:/var/data"
+```
+
+This command:
+- Starts Minikube with mount support enabled
+- Mounts your local directory `$HOME/tools/local/minikube/data` to `/var/data` inside the Minikube VM
+- Allows persistent storage for logs and data collection
+
+**Verify Minikube is running:**
+```bash
+minikube status
+kubectl get nodes
+```
+
+### Step 2: Build and Push Services
+
+Build all services:
+
+```bash
+# Build all services
+make build
+
+# Or build specific services
+make build component=client
+make build component=server
+```
+
+Push images to your container registry or load into Minikube:
+
+```bash
+# Load images into Minikube (recommended for local development)
+make push LOAD_MINIKUBE=true
+
+# Or push to a container registry
+make push IMAGE_REGISTRY=your-registry
+
+# Or push specific service
+make push component=client LOAD_MINIKUBE=true
+```
+
+### Step 3: Deploy Infrastructure
+
+Install Linkerd control plane:
+
+```bash
+# Install Linkerd control plane (uses values.yaml by default)
+make install-linkerd
+
+# Or install with specific scenario values file
+make install-linkerd SCENARIO=invalid_nodepool_destination
+```
+
+**Optional:** Install Vector for log collection:
+
+```bash
+make install component=vector
+```
+
+**Verify infrastructure is ready:**
+```bash
+kubectl get pods -n linkerd
+linkerd check
+
+# If Vector is installed
+kubectl get pods -n vector-system
+```
+
+### Step 4: Deploy Application Services
+
+Deploy all application services:
+
+```bash
+# Install all services individually
+make install component=client
+make install component=server
+make install component=http-server-p1-skip-port
+make install component=http-server-p2-proxy-port
+make install component=https-server-p3-skip-port
+make install component=https-server-p4-proxy-port
+make install component=grpc-server-p5-skip-port
+make install component=grpc-server-p6-proxy-port
+```
+
+**Verify services are running:**
+```bash
+kubectl get pods
+kubectl get svc
+```
+
+Wait for all pods to be in `Running` state and verify Linkerd proxy injection:
+```bash
+kubectl get pods -o wide
+linkerd check
+```
+
+### Step 5: Test Control Plane Upgrade (Optional)
+
+After establishing a stable baseline, test control plane upgrades:
+
+```bash
+# Upgrade Linkerd destination service (uses values.yaml by default)
+make upgrade-linkerd-destination
+
+# Or upgrade with specific failure scenario
+make upgrade-linkerd-destination SCENARIO=invalid_nodepool_destination
+```
+
+Monitor traffic patterns during the upgrade to observe any failures or disruptions.
+
+### Stopping the Environment
+
+To stop Minikube:
+
+```bash
+minikube stop
+```
+
+This gracefully stops the Minikube cluster while preserving its state. You can restart it later with the same `minikube start` command.
+
+To uninstall components:
+
+```bash
+# Uninstall Vector (if installed)
+make clean component=vector
+
+# Uninstall services
+make clean component=client
+make clean component=server
+# ... etc for other services
+```
+
+To completely remove the cluster:
+
+```bash
+minikube delete
+```
 
 ## Quick Start
 
@@ -223,20 +369,23 @@ Build all services or individual components:
 make build
 
 # Build specific service
-make build client
-make build server
+make build component=client
+make build component=server
 ```
 
 ### 2. Push Images
 
-Push images to your container registry:
+Push images to your container registry or load into Minikube:
 
 ```bash
-# Push all services
-make push
+# Load all services into Minikube (recommended for local development)
+make push LOAD_MINIKUBE=true
+
+# Push all services to container registry
+make push IMAGE_REGISTRY=your-registry
 
 # Push specific service
-make push client
+make push component=client LOAD_MINIKUBE=true
 ```
 
 ### 3. Install Infrastructure
@@ -248,29 +397,25 @@ make install-linkerd
 # Install Linkerd with specific scenario values file
 make install-linkerd SCENARIO=invalid_nodepool_destination
 
-# Install Vector for log collection
-make install-vector
+# Optional: Install Vector for log collection
+make install component=vector
 ```
 
 ### 4. Deploy Application Services
 
 ```bash
-# Install all services
-make install
-
-# Install specific service
-make install client
-make install server
+# Install specific services
+make install component=client
+make install component=server
+make install component=http-server-p1-skip-port
+make install component=http-server-p2-proxy-port
+make install component=https-server-p3-skip-port
+make install component=https-server-p4-proxy-port
+make install component=grpc-server-p5-skip-port
+make install component=grpc-server-p6-proxy-port
 ```
 
-### 5. Generate Traffic
-
-```bash
-# Start sending requests every 5 seconds
-make start-traffic
-```
-
-### 6. Test Control Plane Upgrade
+### 5. Test Control Plane Upgrade
 
 After establishing a stable baseline:
 
